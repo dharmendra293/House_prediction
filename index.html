@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housing Price Predictor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #6b48ff, #ff6b6b);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .form-group label {
+            color: #4a5568;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-group input {
+            border-color: #e2e8f0;
+            border-radius: 5px;
+            padding: 0.75rem;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #6b48ff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(107, 72, 255, 0.5);
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #2d3748;
+            color: #fff;
+            text-align: center;
+            border-radius: 5px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        button {
+            background-color: #6b48ff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #553cd0;
+        }
+        #result {
+            margin-top: 1.5rem;
+            border-radius: 5px;
+        }
+        #helpModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        #helpContent {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            text-align: left;
+        }
+        .close {
+            color: #4a5568;
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+    <div class="container mx-auto w-full">
+        <h1 class="text-4xl font-bold text-gray-800 mb-6">Housing Price Predictor</h1>
+        <button id="helpButton" class="mb-4 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">Show Help</button>
+        <form id="prediction-form" class="space-y-4">
+            <div class="form-group">
+                <label for="CRIM" class="block text-sm font-medium text-gray-700">
+                    Crime Rate per Capita
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (lower is better)</span>
+                    </span>
+                </label>
+                <input type="number" id="CRIM" name="CRIM" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0 - 88.98">
+            </div>
+            <div class="form-group">
+                <label for="ZN" class="block text-sm font-medium text-gray-700">
+                    Residential Zone Proportion
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (percentage of land zoned for large lots)</span>
+                    </span>
+                </label>
+                <input type="number" id="ZN" name="ZN" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0 - 100">
+            </div>
+            <div class="form-group">
+                <label for="INDUS" class="block text-sm font-medium text-gray-700">
+                    Non-Retail Business Acres
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (higher indicates more industry)</span>
+                    </span>
+                </label>
+                <input type="number" id="INDUS" name="INDUS" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0.46 - 27.74">
+            </div>
+            <div class="form-group">
+                <label for="CHAS" class="block text-sm font-medium text-gray-700">
+                    Charles River Boundary
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter 0 (no) or 1 (yes)</span>
+                    </span>
+                </label>
+                <input type="number" id="CHAS" name="CHAS" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0 or 1">
+            </div>
+            <div class="form-group">
+                <label for="NOX" class="block text-sm font-medium text-gray-700">
+                    Nitric Oxide Concentration
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (parts per 10 million)</span>
+                    </span>
+                </label>
+                <input type="number" id="NOX" name="NOX" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0.385 - 0.871">
+            </div>
+            <div class="form-group">
+                <label for="RM" class="block text-sm font-medium text-gray-700">
+                    Average Room Count
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (more rooms often mean higher value)</span>
+                    </span>
+                </label>
+                <input type="number" id="RM" name="RM" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 3.561 - 8.78">
+            </div>
+            <div class="form-group">
+                <label for="AGE" class="block text-sm font-medium text-gray-700">
+                    Proportion of Old Houses
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (percentage built before 1940)</span>
+                    </span>
+                </label>
+                <input type="number" id="AGE" name="AGE" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 2.9 - 100">
+            </div>
+            <div class="form-group">
+                <label for="DIS" class="block text-sm font-medium text-gray-700">
+                    Distance to Employment Centers
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (weighted distances)</span>
+                    </span>
+                </label>
+                <input type="number" id="DIS" name="DIS" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 1.1296 - 12.1265">
+            </div>
+            <div class="form-group">
+                <label for="RAD" class="block text-sm font-medium text-gray-700">
+                    Highway Accessibility Index
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (higher means better access)</span>
+                    </span>
+                </label>
+                <input type="number" id="RAD" name="RAD" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 1 - 24">
+            </div>
+            <div class="form-group">
+                <label for="TAX" class="block text-sm font-medium text-gray-700">
+                    Property Tax Rate
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (per $10,000)</span>
+                    </span>
+                </label>
+                <input type="number" id="TAX" name="TAX" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 187 - 711">
+            </div>
+            <div class="form-group">
+                <label for="PTRATIO" class="block text-sm font-medium text-gray-700">
+                    Pupil-Teacher Ratio
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (lower is better)</span>
+                    </span>
+                </label>
+                <input type="number" id="PTRATIO" name="PTRATIO" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 12.6 - 22.0">
+            </div>
+            <div class="form-group">
+                <label for="B" class="block text-sm font-medium text-gray-700">
+                    Black Population Proportion
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (higher values indicate more)</span>
+                    </span>
+                </label>
+                <input type="number" id="B" name="B" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 0.32 - 396.90">
+            </div>
+            <div class="form-group">
+                <label for="LSTAT" class="block text-sm font-medium text-gray-700">
+                    Lower Status Population Percentage
+                    <span class="tooltip">
+                        <span class="text-blue-500">?</span>
+                        <span class="tooltiptext">Enter any value (lower is better)</span>
+                    </span>
+                </label>
+                <input type="number" id="LSTAT" name="LSTAT" step="any" required class="w-full p-2 border rounded" placeholder="Suggested: 1.73 - 37.97">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700">Predict Housing Price</button>
+        </form>
+        <div id="result" class="hidden mt-6"></div>
+
+        <div id="helpModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+            <div id="helpContent" class="bg-white p-6 rounded-lg shadow-lg">
+                <span class="close text-2xl cursor-pointer">&times;</span>
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Help Guide</h2>
+                <p class="text-gray-700">Enter values for the following housing features to predict the price:</p>
+                <ul class="list-disc pl-5 mt-2 text-gray-700">
+                    <li><strong>Crime Rate per Capita</strong>: Lower values indicate safer areas.</li>
+                    <li><strong>Residential Zone Proportion</strong>: Percentage of land zoned for large lots.</li>
+                    <li><strong>Non-Retail Business Acres</strong>: Amount of non-retail business acres per town.</li>
+                    <li><strong>Charles River Boundary</strong>: 0 for no, 1 for yes boundary with Charles River.</li>
+                    <li><strong>Nitric Oxide Concentration</strong>: Pollution measure in parts per 10 million.</li>
+                    <li><strong>Average Room Count</strong>: Number of rooms per dwelling.</li>
+                    <li><strong>Proportion of Old Houses</strong>: Percentage built before 1940.</li>
+                    <li><strong>Distance to Employment Centers</strong>: Weighted distances to five Boston employment centers.</li>
+                    <li><strong>Highway Accessibility Index</strong>: Index of accessibility to radial highways.</li>
+                    <li><strong>Property Tax Rate</strong>: Full-value property-tax rate per $10,000.</li>
+                    <li><strong>Pupil-Teacher Ratio</strong>: Pupil-teacher ratio by town.</li>
+                    <li><strong>Black Population Proportion</strong>: 1000(Bk - 0.63)^2 where Bk is proportion of Black residents.</li>
+                    <li><strong>Lower Status Population Percentage</strong>: Percentage of lower status population.</li>
+                </ul>
+                <p class="mt-4 text-gray-700">Click "Predict Housing Price" to see the estimated price in thousands of dollars.</p>
+            </div>
+        </div>
+
+        <script>
+            const form = document.getElementById('prediction-form');
+            const resultDiv = document.getElementById('result');
+            const helpModal = document.getElementById('helpModal');
+            const helpButton = document.getElementById('helpButton');
+            const closeButton = document.getElementsByClassName('close')[0];
+
+            helpButton.addEventListener('click', () => {
+                helpModal.style.display = 'flex';
+            });
+
+            closeButton.addEventListener('click', () => {
+                helpModal.style.display = 'none';
+            });
+
+            window.addEventListener('click', (event) => {
+                if (event.target === helpModal) {
+                    helpModal.style.display = 'none';
+                }
+            });
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                resultDiv.classList.add('hidden');
+                resultDiv.innerHTML = '';
+
+                const formData = new FormData(form);
+                const inputs = {
+                    CRIM: formData.get('CRIM'),
+                    ZN: formData.get('ZN'),
+                    INDUS: formData.get('INDUS'),
+                    CHAS: formData.get('CHAS'),
+                    NOX: formData.get('NOX'),
+                    RM: formData.get('RM'),
+                    AGE: formData.get('AGE'),
+                    DIS: formData.get('DIS'),
+                    RAD: formData.get('RAD'),
+                    TAX: formData.get('TAX'),
+                    PTRATIO: formData.get('PTRATIO'),
+                    B: formData.get('B'),
+                    LSTAT: formData.get('LSTAT')
+                };
+
+                // Only check for empty or non-number, no range validation
+                for (let key in inputs) {
+                    if (inputs[key] === '' || isNaN(inputs[key])) {
+                        resultDiv.classList.remove('hidden');
+                        resultDiv.classList.add('p-4', 'bg-red-100', 'rounded', 'text-center');
+                        resultDiv.innerHTML = `<p class="text-lg text-red-700">Error: ${key.replace(/([A-Z])/g, ' $1').trim()} must be a number</p>`;
+                        return;
+                    }
+                    inputs[key] = parseFloat(inputs[key]);
+                }
+
+                try {
+                    const response = await fetch('http://localhost:5000/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(inputs)
+                    });
+                    const data = await response.json();
+
+                    if (data.error) {
+                        resultDiv.classList.remove('hidden');
+                        resultDiv.classList.add('p-4', 'bg-red-100', 'rounded', 'text-center');
+                        resultDiv.innerHTML = `<p class="text-lg text-red-700">Error: ${data.error}</p>`;
+                    } else {
+                        resultDiv.classList.remove('hidden');
+                        resultDiv.classList.add('p-4', 'bg-green-100', 'rounded', 'text-center');
+                        resultDiv.innerHTML = `<p class="text-lg font-semibold text-green-800">Predicted Housing Price: $${data.prediction}K</p>`;
+                    }
+                } catch (err) {
+                    resultDiv.classList.remove('hidden');
+                    resultDiv.classList.add('p-4', 'bg-red-100', 'rounded', 'text-center');
+                    resultDiv.innerHTML = `<p class="text-lg text-red-700">Error: Failed to connect to server</p>`;
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>
