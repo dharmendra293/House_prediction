@@ -1,5 +1,5 @@
 
-Boston House Price Prediction
+#Boston House Price Prediction
 This project implements a machine learning model to predict housing prices in Boston using the Boston Housing Dataset. The project features a Flask-based API backend and a web interface for users to input housing features and receive price predictions. The model is built using Linear Regression, with data preprocessing steps including imputation and scaling.
 
 Project Overview
